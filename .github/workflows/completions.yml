@@ -1,0 +1,21 @@
+# Auto shell completions caller (OuroHub #163, plan CI-004, owner decision E260).
+# Generates and verifies bash, zsh, fish, and powershell completions for every runnable
+# [[bin]] via `<bin> completions <shell>` during build, and uploads them as an artifact.
+# Set `completions: false` under `with:` to disable completion generation during build
+# (for example on legacy or non-clap prototypes).
+name: completions
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  completions:
+    permissions:
+      contents: read
+    uses: Moins-Technologies-Inc/OuroHub/.github/workflows/ci-completions.yml@1f9337a34da277a7e269e7083b23f6036830119f
+    with:
+      completions: true
