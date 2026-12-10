@@ -1,0 +1,589 @@
+SPDX-License-Identifier: LicenseRef-FCL-1.0
+
+================================================================================
+FORCEEN COMMUNITY LICENSE (FCL), VERSION 1.0
+================================================================================
+
+DRAFT NOTICE AND LEGAL DISCLAIMER:
+This document is a draft custom software license text pending formal review by
+qualified intellectual property counsel. It is NOT attorney-certified, is NOT
+guaranteed to be legally enforceable in every jurisdiction, and is NOT approved
+by the Open Source Initiative (OSI). "LicenseRef-FCL-1.0" is a custom SPDX
+LicenseRef identifier and is not registered on the official SPDX License List.
+
+Copyright (c) [COPYRIGHT YEARS] [COPYRIGHT HOLDER / ENTITY NAME]
+Trademark Owner: [TRADEMARK OWNER]
+Commercial Licensing Contact: [COMMERCIAL LICENSING CONTACT]
+Governing Jurisdiction: [JURISDICTION]
+
+--------------------------------------------------------------------------------
+PART I -- PURPOSE AND DUAL-PATH LICENSING MODEL
+--------------------------------------------------------------------------------
+
+1.1 Purpose.
+The Forceen Community License, Version 1.0 ("FCL 1.0" or "this License")
+governs publicly available software repositories, tools, frameworks, libraries,
+applications, APIs, SDKs, command-line utilities, and related documentation
+released under this License ("Covered Software"). Its governing principle is:
+free to use internally, free to study, free to modify, free to contribute to,
+and free to redistribute without monetization; mandatory prior written
+commercial authorization when monetizing the Covered Software or Covered
+Derivatives; and preservation of community copyleft across all Covered
+Derivatives.
+
+1.2 Dual-Path Model.
+(a) Forceen Community License (FCL 1.0): This default public license grants
+    broad, non-expiring rights to access, study, compile, execute, modify,
+    contribute to, and non-commercially redistribute the Covered Software, as
+    well as to deploy and use it for Internal Business Use without fees or
+    caps on users, employees, installations, or revenue.
+(b) Forceen Commercial License (FCL-C): A separate, negotiated written
+    agreement executed with [COPYRIGHT HOLDER / ENTITY NAME] is required before
+    engaging in any Monetization or Commercial Redistribution of the Covered
+    Software or Covered Derivatives.
+(c) Default Copyleft Policy under FCL-C: Execution of an FCL-C authorizes
+    specified commercial or monetized activities, but does NOT waive, remove,
+    or modify the copyleft and Corresponding Source obligations of this License
+    for Covered Derivatives unless an explicit, written Licensing Exception is
+    separately negotiated and signed by [COPYRIGHT HOLDER / ENTITY NAME] where
+    the Licensor holds sufficient rights to grant such an exception.
+
+1.3 Source-Available, Not OSI-Approved Open Source.
+Because Section 4 restricts Monetization and Commercial Redistribution without a
+separate FCL-C, this License is a source-available copyleft license and does not
+qualify as an Open Source Initiative (OSI) approved open-source license. No
+Licensee or distributor may represent the Covered Software as OSI-approved open
+source.
+
+--------------------------------------------------------------------------------
+PART II -- DEFINITIONS
+--------------------------------------------------------------------------------
+
+2.1 "Affiliated Entities" means any corporation, partnership, or other legal
+entity that directly or indirectly controls, is controlled by, or is under
+common control with Licensee, where "control" means ownership of more than fifty
+percent (50%) of the voting securities or equivalent governance authority.
+
+2.2 "Application Programming Interface" or "API" means a documented or
+structured interface, protocol, schema, or calling convention through which
+independent software components communicate or exchange data.
+
+2.3 "Authorized Commercial Use" means any Monetization, Commercial
+Redistribution, Commercial SaaS, or other restricted commercial activity
+expressly permitted under a valid, executed Commercial License (FCL-C).
+
+2.4 "Authorized Contractors" means third-party individuals or service providers
+bound by written confidentiality and scope-limited engagement terms who access
+or operate the Covered Software solely on behalf of and for the Internal
+Business Use of Licensee.
+
+2.5 "Collective Work" means a compilation or anthology in which the Covered
+Software is assembled alongside one or more separate, Independent Works
+without modifying the Covered Software or creating a Derivative Work of it,
+such that each component remains functionally and legally distinct.
+
+2.6 "Commercial License" or "FCL-C" means a separate written commercial
+licensing agreement executed by [COPYRIGHT HOLDER / ENTITY NAME] and Licensee
+authorizing specified Monetization or Commercial Redistribution activities.
+
+2.7 "Commercial Redistribution" means any Distribution or Redistribution of
+Covered Software or a Covered Derivative in exchange for monetary or other
+valuable consideration where payment is charged for the software itself, for
+access to the software, for a license to the software, or as part of a bundled
+commercial product or service offering. Ordinary unpaid Redistribution by a
+for-profit entity is not Commercial Redistribution.
+
+2.8 "Commercial SaaS" means Hosted Software or any network-accessible service
+operated for Monetization, including subscription software, usage-based APIs,
+managed commercial deployments offered to third parties as a service, or
+paid access to functionality provided by Covered Software or a Covered
+Derivative.
+
+2.9 "Contributor" means any individual or legal entity that creates or submits
+a Covered Contribution for inclusion in the Covered Software.
+
+2.10 "Corresponding Source" means all Source Code needed to generate, install,
+compile, link, and run the Object Code or executable form of the Covered
+Software or a Covered Derivative, including build scripts, interface
+definition files, configuration templates, and installation instructions,
+excluding Third-Party Dependencies governed by separate licenses and excluding
+secrets, credentials, private keys, and user data as provided in Section 6.3.
+
+2.11 "Covered Contribution" means any modification, addition, bug fix,
+module, documentation, or other work of authorship intentionally submitted by a
+Contributor to the Licensor or a project repository for inclusion in the
+Covered Software.
+
+2.12 "Covered Derivative" means any Modified Version or Derivative Work of the
+Covered Software, excluding Independent Works and Mere Aggregation.
+
+2.13 "Covered Software" means the Original Software, any Modified Version, and
+any Covered Derivative licensed under this License.
+
+2.14 "Derivative Work" means a work based upon the Covered Software, such as a
+translation, adaptation, modification, fork, or other work that constitutes a
+derivative work under applicable copyright law. Whether a separate module,
+plugin, or program communicating with Covered Software constitutes a
+Derivative Work depends on statutory copyright analysis and applicable
+jurisdiction; merely communicating across an API or standard boundary does not
+automatically create a Derivative Work. Contractual restrictions in this
+License apply to Covered Software and Covered Derivatives as defined herein,
+and where enforcement depends on local law, such provisions apply to the
+maximum extent permitted by applicable law.
+
+2.15 "Distribution" and "Redistribution" mean making copies of Covered Software
+or Corresponding Source available to any third party by any means, whether in
+Source Code or Object Code form, including physical media, file downloads,
+package registries, container images, or pre-installed devices, but excluding
+internal transfers solely within Licensee, its Affiliated Entities, and its
+Authorized Contractors for Internal Business Use.
+
+2.16 "Embedded Software" means Covered Software or a Covered Derivative
+incorporated into hardware, firmware, appliances, devices, or commercial
+software products distributed or sold to third parties.
+
+2.17 "End Users" means external individuals or organizations that interact with
+or receive output from Covered Software via External Deployment or Network
+Interaction, other than Licensee's employees, Affiliated Entities, and
+Authorized Contractors acting within Internal Business Use.
+
+2.18 "External Deployment" means deploying or operating Covered Software or a
+Covered Derivative such that End Users outside Licensee's organization can
+access, invoke, or interact with its functionality over a computer network.
+
+2.19 "Hosted Software" means Covered Software or a Covered Derivative installed
+on servers or cloud infrastructure and made accessible to users remotely via a
+network without distributing copies of the Object Code to those users.
+
+2.20 "Independent Work" means software developed independently without
+incorporating protected expression from the Covered Software and that is not a
+Derivative Work of the Covered Software under applicable copyright law, even if
+it interoperates with, calls an API of, or exchanges data with Covered Software.
+
+2.21 "Internal Business Use" means installing, compiling, modifying, and
+executing the Covered Software strictly within Licensee's organization
+(including its Affiliated Entities and Authorized Contractors acting on
+Licensee's behalf) to support Licensee's own internal operations, workflows,
+development, testing, CI/CD pipelines, reporting, analytics, infrastructure, or
+delivery of unrelated products or professional services, without selling,
+licensing, or commercially exposing the Covered Software's functionality to
+third parties.
+
+2.22 "Licensee" means any individual or legal entity exercising permissions
+granted by this License.
+
+2.23 "Licensing Exception" means an express written permission signed by
+[COPYRIGHT HOLDER / ENTITY NAME] (and, where required, relevant rights
+holders) modifying specific copyleft, source-disclosure, or commercial terms
+of this License for an identified scope.
+
+2.24 "Licensor" means [COPYRIGHT HOLDER / ENTITY NAME] or any subsequent
+authorized copyright holder distributing Original Software under this License.
+
+2.25 "Mere Aggregation" means placing Covered Software alongside Independent
+Works on the same storage medium, distribution archive, or container registry
+without combining them into a single functional Derivative Work.
+
+2.26 "Modified Version" means any file, module, or program created by editing,
+forking, translating, refactoring, or adding to the Source Code or Object Code
+of the Covered Software.
+
+2.27 "Monetization" means directly or indirectly charging fees, receiving
+revenue, or obtaining commercial consideration for access to, copies of,
+licenses to, or functionality provided by Covered Software or a Covered
+Derivative, including software sales, paid SaaS, paid API access, OEM
+bundling, white-label distribution, monetized plugins that are Covered
+Derivatives, or fee-free access monetized via advertising, sponsored access,
+paid premium tiers, API reselling, access-based lead generation, or a linked
+commercial arrangement for the Covered Software's functionality. Monetization
+does NOT include Internal Business Use, unpaid Redistribution, or fees
+charged solely for unrelated professional labor (such as consulting, custom
+integration, training, or support) where the Covered Software itself is not
+sold or commercially hosted.
+
+2.28 "Monetized Software" means any software product, service, SDK, platform,
+or offering that involves Monetization of Covered Software or a Covered
+Derivative.
+
+2.29 "Network Interaction" means remote interaction with Covered Software or a
+Covered Derivative by an End User over a computer network, including web
+interfaces, remote APIs, RPC endpoints, or interactive network sessions.
+
+2.30 "Object Code" means any non-source form resulting from mechanical
+transformation or translation of Source Code, including compiled binaries,
+bytecode, machine code, and minified or bundled executables.
+
+2.31 "Original Software" means the unmodified software and documentation as
+originally released by the Licensor under this License.
+
+2.32 "Software as a Component" means Covered Software or a Covered Derivative
+integrated into, linked with, or bundled inside a larger software product or
+system.
+
+2.33 "Source Code" means the preferred form of a work for making
+modifications to it, including human-readable program text, configuration
+schemas, build definitions, and accompanying documentation.
+
+2.34 "Third-Party Dependencies" means external libraries, packages, tools, or
+code modules authored by third parties and distributed under their own
+respective license terms, rather than under this License.
+
+--------------------------------------------------------------------------------
+PART III -- GRANTS, FREE INTERNAL BUSINESS USE, AND EXEMPTIONS
+--------------------------------------------------------------------------------
+
+3.1 Copyright Grant.
+Subject to the terms and conditions of this License, Licensor and each
+Contributor hereby grant to Licensee a worldwide, royalty-free, non-exclusive,
+non-transferable (except as permitted through Redistribution under Section 5),
+non-expiring license under their copyrights in the Covered Software to:
+(a) access, download, read, inspect, audit, and study the Source Code;
+(b) compile, link, execute, and run the Covered Software for personal,
+    academic, research, educational, nonprofit, government, or Internal
+    Business Use;
+(c) modify, customize, extend, fork, and create Covered Derivatives;
+(d) reproduce and perform unpaid Distribution or Redistribution of Original
+    Software or Covered Derivatives in Source Code or Object Code form,
+    strictly in compliance with Sections 5 and 6; and
+(e) submit Covered Contributions to the project.
+
+3.2 Patent Grant.
+Subject to the terms and conditions of this License (including Section 8),
+Licensor and each Contributor hereby grant to Licensee a worldwide,
+royalty-free, non-exclusive, non-transferable patent license under Patent
+Claims owned or licensable by them that are necessarily infringed by making,
+using, modifying, or non-commercially redistributing their Covered
+Contributions or Original Software alone or in combination with the Covered
+Software, solely to exercise the copyright permissions granted in Section 3.1.
+No patent rights are granted for unauthorized Monetization, Commercial
+Redistribution, or third-party combinations outside the Covered Software.
+
+3.3 Non-Expiring Permitted Use.
+Rights lawfully exercised within the scope of this License do not expire
+merely because the Covered Software becomes widely adopted, Licensee grows or
+becomes profitable, or Licensor changes its business strategy.
+
+3.4 Internal Business Use Must Remain Free.
+Any individual or organization -- including startups, commercial corporations,
+small and medium-sized businesses, large enterprises, universities, nonprofit
+organizations, government entities, research institutions, independent
+contractors, and professional service providers -- may engage in Internal
+Business Use of the Covered Software free of charge and without restrictions
+on employee count, user count, installation count, revenue, funding, or
+valuation. Permitted Internal Business Use includes internal automation, data
+processing, software development, QA/testing, CI/CD pipelines, internal
+reporting, infrastructure management, internal APIs, employee-only dashboards,
+internal machine-learning workflows, private internal integrations, and
+private internal modifications not externally distributed or exposed via
+External Deployment.
+
+3.5 Boundary Between Internal Enablement and Commercial Monetization.
+Using Covered Software as an internal tool to operate a business, reduce costs,
+increase efficiency, or produce unrelated goods or services (such as a
+consulting firm using an internal CLI to generate a client report, or a company
+running Covered Software internally to operate a commercial SaaS whose
+externally exposed functionality is not Covered Software) is free Internal
+Business Use. Conversely, embedding, redistributing, licensing, selling access
+to, or commercially exposing Covered Software or a Covered Derivative as part
+of a Monetized Software offering requires an FCL-C.
+
+3.6 Explicit Exemptions and Professional Services.
+This License imposes no fee for: unpaid source sharing, unpaid downloads,
+unpaid forks or community projects, academic research, personal/hobby use,
+noncommercial educational materials, unpaid public demonstrations, volunteer
+contributions, or Independent Works merely interoperating with Covered
+Software. Charging fees solely for professional human labor (such as
+consulting, training, custom implementation, or technical support) does not
+trigger an FCL-C, provided Licensee does not sell copies of Covered Software,
+sell access to Hosted Software, or bundle Monetized Software without an FCL-C.
+
+--------------------------------------------------------------------------------
+PART IV -- RESERVED COMMERCIAL AND MONETIZATION ACTIVITIES
+--------------------------------------------------------------------------------
+
+4.1 Activities Requiring a Commercial License (FCL-C).
+Licensee MUST execute a separate written FCL-C with [COPYRIGHT HOLDER / ENTITY
+NAME] (contact: [COMMERCIAL LICENSING CONTACT]) BEFORE engaging in any of the
+following activities:
+(a) Software Sales: Selling copies of Covered Software or Covered Derivatives,
+    including downloadable installers, compiled binaries, forks, desktop or
+    mobile applications built substantially from Covered Software, or
+    proprietary products incorporating Covered Software.
+(b) Paid SaaS and Hosted Services: Operating Commercial SaaS or Hosted Software
+    that charges users or organizations for Network Interaction with or access
+    to the functionality of Covered Software or a Covered Derivative,
+    including subscription SaaS, paid API access, usage-based services, paid
+    access to an embedded covered component, or managed deployments offered to
+    customers as a commercial software service.
+(c) Monetized Software Products: Embedding or bundling Covered Software or a
+    Covered Derivative in Embedded Software, hardware appliances, commercial
+    SDKs, paid developer platforms, OEM products, white-label software,
+    monetized plugins that are Covered Derivatives, or paid software bundles
+    where Covered Software forms part of the commercially provided
+    functionality.
+(d) Indirect Software Monetization: Offering external access to Covered
+    Software or a Covered Derivative without a direct software fee where
+    access is monetized through advertising-supported software, sponsored
+    access, paid premium features, API reselling, access-based lead
+    generation, commercial white-label distribution, or a linked commercial
+    arrangement for the software's functionality (excluding ordinary Internal
+    Business Use).
+(e) Commercial Distribution: Any Commercial Redistribution where payment is
+    charged for the software, its access, or its licensing.
+
+4.2 Commercial Authorization Rule.
+No commercial rights are granted by implication. Viewing Source Code, cloning
+a repository, accepting this License, or requesting commercial terms does not
+grant Authorized Commercial Use. There is no automatic entitlement to an FCL-C
+at a predetermined fee; commercial terms are subject to mutual written
+agreement. Unauthorized commercial activity constitutes a breach of this
+License and copyright infringement, subject to Section 11, without creating an
+automatic implied debt equal to any particular commercial fee schedule.
+
+--------------------------------------------------------------------------------
+PART V -- COPYLEFT AND SOURCE DISCLOSURE OBLIGATIONS
+--------------------------------------------------------------------------------
+
+5.1 Strong Community Copyleft (Version-Specific).
+Every Covered Derivative distributed or externally deployed under this
+License MUST be licensed as a whole under this exact version of the Forceen
+Community License (FCL 1.0) to all recipients, unless [COPYRIGHT HOLDER /
+ENTITY NAME] has executed a written Licensing Exception. Licensee may NOT
+impose any additional legal or technical restrictions (such as DRM, non-compete
+clauses, or proprietary sublicensing terms) that restrict recipients from
+exercising the rights granted by FCL 1.0. This License does not automatically
+upgrade Covered Software to future versions of the Forceen Community License.
+
+5.2 Mandatory Conditions for Distribution and Redistribution.
+Whenever Licensee distributes or redistributes Covered Software or a Covered
+Derivative (whether unpaid under FCL 1.0 or authorized under an FCL-C absent a
+written Licensing Exception), Licensee MUST:
+(a) preserve all existing copyright, patent, trademark, and attribution
+    notices in the Source Code and documentation;
+(b) include a complete, unmodified copy of this FCL 1.0 LICENSE file;
+(c) clearly disclose and document all modifications made to the Original
+    Software;
+(d) distinctly identify the Modified Version (including version and origin) so
+    recipients know it is not the unmodified Original Software;
+(e) preserve all required contributor and author attributions;
+(f) make the complete Corresponding Source available under FCL 1.0 at no
+    additional charge (beyond reasonable physical media cost, if applicable);
+(g) provide clear, reasonable instructions for obtaining the Corresponding
+    Source (such as a public repository URL or direct download link);
+(h) include necessary build scripts, configuration templates, and installation
+    instructions sufficient for a skilled developer to build and run the work;
+(i) preserve all notices required by Third-Party Dependencies; and
+(j) license the Covered Derivative as a whole under FCL 1.0 (subject only to
+    any express written Licensing Exception).
+
+5.3 Scope of Copyleft and Boundary Rules.
+Copyleft under Section 5.1 applies to direct source modifications, forks,
+rewritten modules containing protected expression from Covered Software,
+source embedding, generated code or templates containing protected expression
+from Covered Software, code copied into new repositories, and combined works
+such as statically or dynamically linked libraries, plugins, bundled
+executables, or container images to the extent they form a Covered Derivative
+under applicable copyright law. Copyleft does NOT extend to Independent Works,
+Mere Aggregation, Collective Works, independent API consumers, or independent
+interoperability implementations that do not incorporate protected expression
+or form a Derivative Work under applicable law.
+
+5.4 Private Modifications.
+Modified Versions retained solely for Internal Business Use and never
+distributed externally or exposed through External Deployment do not trigger
+mandatory public disclosure of Corresponding Source.
+
+5.5 Commercial Redistribution and Copyleft.
+Obtaining an FCL-C authorizes Monetization or Commercial Redistribution, but
+does NOT waive Section 5.1 or Section 5.2 unless expressly stated in a signed
+Licensing Exception.
+
+--------------------------------------------------------------------------------
+PART VI -- NETWORK INTERACTION AND SAAS SOURCE OBLIGATIONS
+--------------------------------------------------------------------------------
+
+6.1 External Network Interaction.
+If Licensee modifies the Covered Software (creating a Modified Version or
+Covered Derivative) and deploys it for External Deployment such that End Users
+interact with it over a network via Network Interaction -- including public web
+applications, externally hosted APIs, web-based developer tools, interactive
+network services, or noncommercial or commercial Hosted Software -- Licensee
+MUST provide a prominent, easily accessible mechanism (such as a visible link
+in the user interface, API response header/documentation, or service footer)
+allowing those End Users to obtain the complete Corresponding Source of the
+modified Covered Software free of charge under FCL 1.0.
+
+6.2 Internal Network Exemption.
+Making Covered Software or a private Modified Version accessible over an
+internal or private corporate network (including VPNs or outsourced private
+infrastructure operated solely on Licensee's behalf) to Licensee's employees,
+Affiliated Entities, or Authorized Contractors for Internal Business Use does
+NOT constitute External Deployment and does NOT trigger Section 6.1.
+
+6.3 Confidential Information and Security Protection.
+Nothing in Section 5 or Section 6 requires Licensee to disclose:
+(a) passwords, credentials, private API keys, TLS certificates, or
+    deployment-specific security secrets;
+(b) personally identifiable information (PII), customer records, or user data;
+(c) production environment secrets or proprietary operational telemetry; or
+(d) unrelated proprietary Source Code of Independent Works.
+Licensee must still provide sanitized build scripts, configuration templates,
+and installation instructions sufficient to build and run the Corresponding
+Source.
+
+6.4 Commercial SaaS Dual Requirement.
+Operating Commercial SaaS using Covered Software or a Covered Derivative
+requires BOTH: (1) a valid executed FCL-C under Section 4, AND (2) compliance
+with Section 6.1 Corresponding Source disclosure, unless Section 6.1 is
+expressly waived or modified in a written Licensing Exception signed by
+[COPYRIGHT HOLDER / ENTITY NAME].
+
+--------------------------------------------------------------------------------
+PART VII -- CONTRIBUTIONS, GOVERNANCE, AND FUTURE LICENSE VERSIONS
+--------------------------------------------------------------------------------
+
+7.1 Contributor Ownership and Inbound-Outbound Governance.
+Contributors retain copyright ownership of their original Covered
+Contributions unless separately agreed in writing. By submitting a Covered
+Contribution to a repository governed by this License, Contributor licenses
+that Covered Contribution under FCL 1.0. Where a Contributor submits a Covered
+Contribution to an official repository maintained by [COPYRIGHT HOLDER /
+ENTITY NAME], execution of the project's Individual or Corporate Contributor
+License Agreement (`CLA.md` or `CORPORATE-CLA.md`) may be required so that
+[COPYRIGHT HOLDER / ENTITY NAME] holds sufficient non-exclusive rights to
+distribute the contribution under both FCL 1.0 and FCL-C. A Contributor never
+grants rights they do not own or lack authority to grant.
+
+7.2 Future License Versions.
+[COPYRIGHT HOLDER / ENTITY NAME] may publish revised versions of the Forceen
+Community License in the future. No future license version shall retroactively
+revoke, restrict, or impose fees upon rights lawfully granted and exercised
+under FCL 1.0 for versions of Covered Software already released under FCL 1.0.
+
+--------------------------------------------------------------------------------
+PART VIII -- PATENT RETALIATION
+--------------------------------------------------------------------------------
+
+8.1 Defensive Patent Termination.
+If Licensee initiates patent litigation (including a cross-claim or
+counterclaim in a lawsuit, but excluding a purely defensive counterclaim
+asserted in response to a patent infringement suit brought against Licensee)
+against any entity alleging that the Covered Software or any Covered
+Contribution directly or contributorily infringes a patent, then any patent
+licenses granted to Licensee under Section 3.2 for that Covered Software
+shall terminate automatically as of the date such litigation is filed.
+
+8.2 Limits on Patent Sublicensing.
+Licensee may not grant independent patent sublicenses under Section 3.2.
+Downstream recipients receive their patent license directly from Licensor and
+Contributors under this License. Patent terms for Authorized Commercial Use are
+governed by the applicable FCL-C.
+
+--------------------------------------------------------------------------------
+PART IX -- TRADEMARKS RESERVED
+--------------------------------------------------------------------------------
+
+9.1 No Trademark License.
+This License grants no rights to use the trademarks, service marks, trade
+names, logos, or brand identifiers of [TRADEMARK OWNER] or "Forceen" (except
+as required for reasonable, factual attribution under Section 5.2 or truthful
+statements of interoperability/compatibility). Licensee may not use
+[TRADEMARK OWNER]'s marks to imply official endorsement, sponsorship, or
+origin, nor distribute a Modified Version under confusingly similar branding.
+Additional branding rules may be set forth in `TRADEMARKS.md`.
+
+--------------------------------------------------------------------------------
+PART X -- THIRD-PARTY DEPENDENCIES
+--------------------------------------------------------------------------------
+
+10.1 Third-Party License Preservation.
+Covered Software may include or interact with Third-Party Dependencies
+governed by their own licenses. This License does not relicense Third-Party
+Dependencies or diminish any rights or obligations under those third-party
+licenses. Licensee is solely responsible for reviewing and complying with all
+applicable third-party license terms (including compatibility obligations when
+combining Covered Software with GPL, AGPL, LGPL, MPL, Apache-2.0, MIT, BSD, or
+proprietary components).
+
+--------------------------------------------------------------------------------
+PART XI -- TERMINATION AND CURE PERIOD
+--------------------------------------------------------------------------------
+
+11.1 Automatic Termination and Cure for Non-Commercial Breaches.
+Licensee's rights under this License terminate automatically if Licensee fails
+to comply with its terms. However, for a first-time, non-willful breach of
+attribution, notice, or Corresponding Source delivery obligations (excluding
+unauthorized Monetization or Commercial Redistribution), if Licensee cures
+all non-compliance within thirty (30) days after receiving written notice of
+the breach from Licensor or a Contributor, Licensee's rights under this
+License shall be reinstated.
+
+11.2 Immediate Termination for Unauthorized Commercial Activity.
+Unauthorized Monetization, Commercial Redistribution, or willful removal of
+licensing notices constitutes a material breach of this License and copyright
+infringement, resulting in immediate termination upon written notice unless
+otherwise agreed in writing by [COPYRIGHT HOLDER / ENTITY NAME].
+
+11.3 Survival of Downstream End-User Rights.
+Termination of Licensee's rights under Section 11 does not terminate the
+licenses of downstream recipients or End Users who received Covered Software
+from Licensee in compliance with this License, provided those downstream
+recipients remain in full compliance.
+
+11.4 Remedies.
+Nothing in this License limits Licensor's available copyright or contractual
+remedies under applicable law. Statutory restrictions on termination or cure
+provisions in mandatory local law apply where required.
+
+--------------------------------------------------------------------------------
+PART XII -- DISCLAIMER OF WARRANTY AND LIMITATION OF LIABILITY
+--------------------------------------------------------------------------------
+
+12.1 Disclaimer of Warranty.
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COVERED SOFTWARE IS
+PROVIDED "AS IS" AND "AS AVAILABLE", WITH ALL FAULTS AND WITHOUT WARRANTY OF
+ANY KIND, EXPRESS, IMPLIED, OR STATUTORY, INCLUDING WITHOUT LIMITATION ANY
+IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
+TITLE, QUIET ENJOYMENT, NON-INFRINGEMENT, UNINTERRUPTED OR ERROR-FREE
+OPERATION, ABSENCE OF VULNERABILITIES, OR AUTOMATIC TECHNICAL SUPPORT. THE
+ENTIRE RISK AS TO QUALITY AND PERFORMANCE RESTS WITH LICENSEE.
+
+12.2 Limitation of Liability.
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL LICENSOR,
+[COPYRIGHT HOLDER / ENTITY NAME], OR ANY CONTRIBUTOR BE LIABLE FOR ANY
+INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES,
+OR ANY LOSS OF PROFITS, REVENUE, DATA, GOODWILL, OR BUSINESS INTERRUPTION,
+ARISING OUT OF OR RELATING TO THIS LICENSE OR THE USE OR INABILITY TO USE THE
+COVERED SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES AND
+REGARDLESS OF THE THEORY OF LIABILITY.
+
+12.3 Preservation of Non-Waivable Statutory Rights.
+Nothing in Sections 12.1 or 12.2 excludes or limits any warranty, consumer
+right, or liability that cannot lawfully be excluded or limited under the
+mandatory laws of the applicable jurisdiction.
+
+--------------------------------------------------------------------------------
+PART XIII -- GOVERNING LAW, SEVERABILITY, AND ENTIRE AGREEMENT
+--------------------------------------------------------------------------------
+
+13.1 Governing Law.
+This License shall be governed by and construed in accordance with the laws of
+[JURISDICTION], excluding its conflict-of-laws principles, except to the extent
+mandatory local copyright, consumer, or statutory laws apply.
+
+13.2 Severability.
+If any provision of this License is held invalid or unenforceable by a court of
+competent jurisdiction, such provision shall be reformed to the minimum extent
+necessary to make it valid and enforceable, or if not possible, severed, and
+the remaining provisions of this License shall remain in full force and effect.
+
+13.3 Entire Agreement.
+This License constitutes the complete public license agreement between
+Licensor and Licensee with respect to the Covered Software under the community
+licensing path. Any Authorized Commercial Use or Licensing Exception requires
+a separate written agreement (FCL-C) executed by [COPYRIGHT HOLDER / ENTITY
+NAME] (contact: [COMMERCIAL LICENSING CONTACT]).
+
+================================================================================
+END OF FORCEEN COMMUNITY LICENSE (FCL), VERSION 1.0 (DRAFT)
+================================================================================
