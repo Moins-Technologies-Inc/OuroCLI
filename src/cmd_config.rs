@@ -3,7 +3,7 @@
 use std::io::Write;
 
 use ouro_config::cli::{Command as CfgCmd, run as cfg_run};
-use ouro_config::{Registry, Trust};
+use ouro_config::{ConfigDirs, OpenOptions, Registry, Store, Trust, app_name};
 use ouro_ipc::{AppIpcConfig, IpcConfig};
 use ouro_plugin::PluginConfig;
 
@@ -24,6 +24,47 @@ pub fn build_registry() -> Result<Registry, ouro_config::ConfigError> {
         .with::<AppIpcConfig>()
         .with::<PluginConfig>()
         .build()
+}
+
+/// Load the effective [`IpcConfig`] from `dirs` in User trust, falling back to
+/// [`IpcConfig::default`] on any store open error so a broken user config never blocks
+/// `ouro debug` or `ouro priv`.
+///
+/// ```
+/// use ouro_cli::cmd_config::load_ipc_config;
+/// use ouro_config::ConfigDirs;
+///
+/// let cfg = load_ipc_config(ConfigDirs {
+///     config_dir: None,
+///     share_dir: std::path::PathBuf::from("/nonexistent/share"),
+///     etc_dir: std::path::PathBuf::from("/nonexistent/etc"),
+///     runtime_dir: None,
+///     hostname: None,
+///     env: Vec::new(),
+///     overrides: Vec::new(),
+/// });
+/// assert_eq!(*cfg.method_timeout_ms(), 3_000);
+/// ```
+#[must_use]
+pub fn load_ipc_config(dirs: ConfigDirs) -> IpcConfig {
+    let Ok(registry) = build_registry() else {
+        return IpcConfig::default();
+    };
+    let opts = OpenOptions::user(app_name!("ouro"), dirs);
+    let Ok((store, _warnings)) = Store::open(&opts, &registry) else {
+        return IpcConfig::default();
+    };
+    store
+        .get::<IpcConfig>()
+        .map(|arc| (*arc).clone())
+        .unwrap_or_default()
+}
+
+/// Load the effective [`IpcConfig`] from environment-derived [`ConfigDirs`] in User trust,
+/// falling back to [`IpcConfig::default`] on error.
+#[must_use]
+pub fn load_ipc_config_from_env() -> IpcConfig {
+    load_ipc_config(ConfigDirs::from_env())
 }
 
 /// Execute `ouro config <subcommand>`.

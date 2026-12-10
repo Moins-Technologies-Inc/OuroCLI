@@ -94,7 +94,7 @@ impl From<LayerArg> for Layer {
 /// Writable layer selector for `set`, `unset`, `edit`, and `repair`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum WritableLayerArg {
-    /// User configuration layer (`$XDG_CONFIG_HOME/ouro/user.toml`).
+    /// User configuration layer (`$XDG_CONFIG_HOME/ouro/config.toml`).
     User,
     /// Host-specific user configuration layer.
     Host,

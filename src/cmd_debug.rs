@@ -2,15 +2,17 @@
 
 use std::io::Write;
 
-use ouro_ipc::{Bus, BusKind, CallOpts, DEBUG1_IFACE, DEBUG1_PATH, IpcConfig, Target};
+use ouro_ipc::{Bus, BusKind, CallOpts, DEBUG1_IFACE, DEBUG1_PATH, Target};
 
 use crate::cli::{DebugArgs, DebugCommand};
+use crate::cmd_config::load_ipc_config_from_env;
 use crate::error::{ExitCode, OuroCliError, write_line_safe};
 
 /// Execute `ouro debug <subcommand>` against a running Ouro process on the session bus.
 pub fn run(args: &DebugArgs, out: &mut dyn Write) -> Result<ExitCode, OuroCliError> {
     let exec = ouro_runtime::exec()?;
-    let bus = Bus::connect(&exec, BusKind::Session, &IpcConfig::default())?;
+    let ipc_cfg = load_ipc_config_from_env();
+    let bus = Bus::connect(&exec, BusKind::Session, &ipc_cfg)?;
 
     match &args.command {
         DebugCommand::LogFilter { target, filter } => {

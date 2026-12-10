@@ -28,7 +28,102 @@ use clap::Parser;
 use clap::error::ErrorKind;
 
 use crate::cli::{Cli, Command};
-use crate::error::{ExitCode, OuroCliError, write_line_safe, write_str_safe};
+use crate::error::{
+    ExitCode, OuroCliError, flush_safe, is_broken_pipe_chain, write_line_safe, write_str_safe,
+};
+
+/// Result of parsing `argv` prior to runtime initialization.
+#[derive(Debug)]
+pub enum ParseOutcome {
+    /// Parsed command that requires `ouro_runtime::main_init!(AppKind::Cli)`.
+    Command(Cli),
+    /// Handled immediately without runtime initialization (`--help`, subcommand `--help`,
+    /// `--version`, clap usage error, or `ouro completions <shell>`).
+    Immediate(ExitCode),
+}
+
+/// Parse `argv` and immediately handle `--help` (including subcommand `--help`), `--version`,
+/// clap usage errors, and `ouro completions <shell>` with zero runtime initialization or logging.
+///
+/// ```
+/// use ouro_cli::{ParseOutcome, parse_or_run_fast_path};
+/// use ouro_cli::error::ExitCode;
+///
+/// let mut out = Vec::new();
+/// let mut err = Vec::new();
+/// let outcome = parse_or_run_fast_path(["ouro", "priv", "--help"], &mut out, &mut err).expect("ok");
+/// assert!(matches!(outcome, ParseOutcome::Immediate(ExitCode::OK)));
+/// assert!(err.is_empty());
+/// ```
+pub fn parse_or_run_fast_path<I, T>(
+    argv: I,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> std::io::Result<ParseOutcome>
+where
+    I: IntoIterator<Item = T>,
+    T: Into<OsString> + Clone,
+{
+    let parsed = match Cli::try_parse_from(argv) {
+        Ok(cli) => cli,
+        Err(clap_err) => {
+            return match clap_err.kind() {
+                ErrorKind::DisplayHelp | ErrorKind::DisplayVersion => {
+                    write_str_safe(out, &clap_err.to_string())?;
+                    flush_safe(out)?;
+                    Ok(ParseOutcome::Immediate(ExitCode::OK))
+                }
+                _ => {
+                    write_str_safe(err, &clap_err.to_string())?;
+                    flush_safe(err)?;
+                    Ok(ParseOutcome::Immediate(ExitCode::USAGE))
+                }
+            };
+        }
+    };
+
+    if let Command::Completions(args) = &parsed.command {
+        match cmd_completions::run(args.shell, out) {
+            Ok(code) => {
+                flush_safe(out)?;
+                return Ok(ParseOutcome::Immediate(code));
+            }
+            Err(cli_err) => {
+                if is_broken_pipe_chain(&cli_err) {
+                    return Ok(ParseOutcome::Immediate(ExitCode::OK));
+                }
+                write_line_safe(err, &format!("error: {cli_err}"))?;
+                return Ok(ParseOutcome::Immediate(cli_err.exit_code()));
+            }
+        }
+    }
+
+    Ok(ParseOutcome::Command(parsed))
+}
+
+/// Execute an already-parsed [`Cli`] command after runtime initialization.
+pub fn run_parsed(
+    parsed: &Cli,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> std::io::Result<ExitCode> {
+    match dispatch(&parsed.command, out) {
+        Ok(code) => {
+            if code == ExitCode::OK {
+                flush_safe(out)?;
+            }
+            Ok(code)
+        }
+        Err(cli_err) => {
+            if is_broken_pipe_chain(&cli_err) {
+                return Ok(ExitCode::OK);
+            }
+            ouro_runtime::error::report(&cli_err);
+            write_line_safe(err, &format!("error: {cli_err}"))?;
+            Ok(cli_err.exit_code())
+        }
+    }
+}
 
 /// Parse `argv`, dispatch the selected subcommand, and return the shared [`ExitCode`].
 ///
@@ -36,7 +131,8 @@ use crate::error::{ExitCode, OuroCliError, write_line_safe, write_str_safe};
 /// - Usage errors write to `err` and return [`ExitCode::USAGE`] (`2`).
 /// - Subcommand errors report via `ouro_runtime::error::report`, write to `err`, and return the
 ///   mapped [`ExitCode`].
-/// - [`std::io::ErrorKind::BrokenPipe`] on output writes is treated as clean exit (`Ok`).
+/// - [`std::io::ErrorKind::BrokenPipe`] anywhere in the error chain or on flush is treated as
+///   clean exit (`Ok`) with zero stderr output.
 ///
 /// ```
 /// use ouro_cli::error::ExitCode;
@@ -58,46 +154,22 @@ where
     I: IntoIterator<Item = T>,
     T: Into<OsString> + Clone,
 {
-    let parsed = match Cli::try_parse_from(argv) {
-        Ok(cli) => cli,
-        Err(clap_err) => {
-            return match clap_err.kind() {
-                ErrorKind::DisplayHelp | ErrorKind::DisplayVersion => {
-                    write_str_safe(out, &clap_err.to_string())?;
-                    Ok(ExitCode::OK)
-                }
-                _ => {
-                    write_str_safe(err, &clap_err.to_string())?;
-                    Ok(ExitCode::USAGE)
-                }
-            };
-        }
-    };
-
-    match dispatch(&parsed.command, out) {
-        Ok(code) => Ok(code),
-        Err(cli_err) => {
-            if let OuroCliError::Io(ref io_err) = cli_err
-                && io_err.kind() == std::io::ErrorKind::BrokenPipe
-            {
-                return Ok(ExitCode::OK);
-            }
-            ouro_runtime::error::report(&cli_err);
-            write_line_safe(err, &format!("error: {cli_err}"))?;
-            Ok(cli_err.exit_code())
-        }
+    match parse_or_run_fast_path(argv, out, err)? {
+        ParseOutcome::Immediate(code) => Ok(code),
+        ParseOutcome::Command(cli) => run_parsed(&cli, out, err),
     }
 }
 
-/// Returns `true` when `argv` invokes `ouro completions ...` or top-level help/version, so `main`
-/// can bypass runtime/D-Bus/config initialization and emit output with zero side effects
-/// (`CI-004`, E260).
+/// Returns `true` when `argv` invokes `ouro completions ...`, any `--help`/`--version`, or a
+/// clap usage error so `main` can bypass runtime/D-Bus/config initialization and emit output
+/// with zero side effects (`CI-004`, E260).
 ///
 /// ```
 /// use ouro_cli::is_fast_path_argv;
 ///
 /// assert!(is_fast_path_argv(["ouro", "completions", "bash"]));
 /// assert!(is_fast_path_argv(["ouro", "--help"]));
+/// assert!(is_fast_path_argv(["ouro", "priv", "--help"]));
 /// assert!(!is_fast_path_argv(["ouro", "config", "get", "config.strict"]));
 /// ```
 pub fn is_fast_path_argv<I, T>(argv: I) -> bool
@@ -105,16 +177,11 @@ where
     I: IntoIterator<Item = T>,
     T: Into<OsString>,
 {
-    let mut iter = argv.into_iter();
-    let _bin = iter.next();
-    let Some(first) = iter.next() else {
-        return true;
-    };
-    let s = first.into();
-    matches!(
-        s.to_str(),
-        Some("completions" | "--help" | "-h" | "--version" | "-V" | "help")
-    )
+    let owned: Vec<OsString> = argv.into_iter().map(Into::into).collect();
+    match Cli::try_parse_from(&owned) {
+        Ok(cli) => matches!(cli.command, Command::Completions(_)),
+        Err(_) => true,
+    }
 }
 
 fn dispatch(command: &Command, out: &mut dyn Write) -> Result<ExitCode, OuroCliError> {

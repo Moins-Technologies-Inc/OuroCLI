@@ -312,6 +312,11 @@ fn priv_rejects_acting_verbs_and_local_flag() {
 
     let out = run_ouro(&["priv", "--help"], tmp.path());
     assert_eq!(out.status.code(), Some(0));
+    assert!(
+        out.stderr.is_empty(),
+        "priv --help must not initialize runtime or write to stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let help = String::from_utf8_lossy(&out.stdout);
     for allowed in ["status", "instructions", "plan", "transactions", "job"] {
         assert!(
@@ -360,6 +365,148 @@ fn debug_unreachable_bus_exits_tempfail_75() {
         out.status.code(),
         Some(75),
         "unreachable D-Bus must return EX_TEMPFAIL (75), got {:?}, stderr={}",
+        out.status.code(),
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+#[test]
+fn subcommand_help_bypasses_runtime_with_empty_stderr() {
+    let tmp = tempfile::tempdir().unwrap();
+    for args in [&["priv", "--help"][..], &["config", "--help"][..]] {
+        let out = run_ouro(args, tmp.path());
+        assert_eq!(
+            out.status.code(),
+            Some(0),
+            "args {args:?} stderr={}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(!out.stdout.is_empty(), "args {args:?} must write to stdout");
+        assert!(
+            out.stderr.is_empty(),
+            "args {args:?} must not write to stderr: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+}
+
+#[test]
+fn closed_pipe_exits_zero_with_empty_stderr() {
+    use std::process::Stdio;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let cfg = tmp.path().join("config");
+    let runtime = tmp.path().join("runtime");
+    let cache = tmp.path().join("cache");
+    fs::create_dir_all(&cfg).unwrap();
+    fs::create_dir_all(&runtime).unwrap();
+    fs::create_dir_all(&cache).unwrap();
+
+    for args in [
+        &["config", "schema"][..],
+        &["render", "status"][..],
+        &["theme", "tokens"][..],
+    ] {
+        let mut child = Command::new(ouro_bin())
+            .args(args)
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .env("HOME", tmp.path())
+            .env("XDG_CONFIG_HOME", &cfg)
+            .env("XDG_RUNTIME_DIR", &runtime)
+            .env("XDG_CACHE_HOME", &cache)
+            .env("OURO_LOG", "error")
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("spawn ouro");
+
+        // Close read end of stdout immediately so writes hit EPIPE.
+        drop(child.stdout.take());
+        let out = child.wait_with_output().expect("wait ouro");
+        assert_eq!(
+            out.status.code(),
+            Some(0),
+            "closed pipe for {args:?} must exit 0, got {:?}, stderr={}",
+            out.status.code(),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(
+            out.stderr.is_empty(),
+            "closed pipe for {args:?} must have empty stderr: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+}
+
+#[test]
+fn dev_full_help_and_version_exit_io_3() {
+    use std::fs::OpenOptions;
+    use std::process::Stdio;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let cfg = tmp.path().join("config");
+    let runtime = tmp.path().join("runtime");
+    let cache = tmp.path().join("cache");
+    fs::create_dir_all(&cfg).unwrap();
+    fs::create_dir_all(&runtime).unwrap();
+    fs::create_dir_all(&cache).unwrap();
+
+    for flag in ["--help", "--version"] {
+        let dev_full = OpenOptions::new()
+            .write(true)
+            .open("/dev/full")
+            .expect("open /dev/full");
+        let out = Command::new(ouro_bin())
+            .args([flag])
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .env("HOME", tmp.path())
+            .env("XDG_CONFIG_HOME", &cfg)
+            .env("XDG_RUNTIME_DIR", &runtime)
+            .env("XDG_CACHE_HOME", &cache)
+            .stdout(Stdio::from(dev_full))
+            .stderr(Stdio::piped())
+            .output()
+            .expect("spawn ouro");
+        assert_eq!(
+            out.status.code(),
+            Some(3),
+            "{flag} to /dev/full must exit 3 (IO), got {:?}, stderr={}",
+            out.status.code(),
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+}
+
+#[test]
+fn render_look_exit_codes_symlink_io_3_and_newer_version_5() {
+    let tmp = tempfile::tempdir().unwrap();
+    let user_dir = tmp.path().join("config/ouro");
+    fs::create_dir_all(&user_dir).unwrap();
+    let user_cfg = user_dir.join("config.toml");
+
+    // Exit 5: newer-than-binary render config version
+    fs::write(&user_cfg, "[render]\nversion = 999\n").unwrap();
+    let out = run_ouro(&["render", "look", "solid"], tmp.path());
+    assert_eq!(
+        out.status.code(),
+        Some(5),
+        "render look with version=999 must exit 5 (NEWER_VERSION), got {:?}, stderr={}",
+        out.status.code(),
+        String::from_utf8_lossy(&out.stderr)
+    );
+
+    // Exit 3: symlinked config.toml refused
+    let real_target = tmp.path().join("elsewhere.toml");
+    fs::write(&real_target, "[render]\nlook = \"solid\"\n").unwrap();
+    fs::remove_file(&user_cfg).unwrap();
+    symlink(&real_target, &user_cfg).unwrap();
+    let out = run_ouro(&["render", "look", "solid"], tmp.path());
+    assert_eq!(
+        out.status.code(),
+        Some(3),
+        "render look with symlinked config.toml must exit 3 (IO), got {:?}, stderr={}",
         out.status.code(),
         String::from_utf8_lossy(&out.stderr)
     );

@@ -132,6 +132,13 @@ pub fn config_error_exit_code(err: &ConfigError) -> ExitCode {
 }
 
 fn render_error_exit_code(err: &RenderError) -> ExitCode {
+    let mut cur = std::error::Error::source(err);
+    while let Some(src) = cur {
+        if let Some(cfg_err) = src.downcast_ref::<ouro_config_render::ConfigError>() {
+            return render_config_error_exit_code(cfg_err);
+        }
+        cur = src.source();
+    }
     match err.kind() {
         RenderErrorKind::InvalidArgument | RenderErrorKind::UnknownLook => ExitCode::VALIDATION,
         RenderErrorKind::Io | RenderErrorKind::Poisoned => ExitCode::IO,
@@ -155,8 +162,12 @@ fn render_config_error_exit_code(err: &ouro_config_render::ConfigError) -> ExitC
         | ouro_config_render::ConfigError::DuplicateNamespace { .. } => ExitCode::USAGE,
         ouro_config_render::ConfigError::ReadOnlyTrust { .. }
         | ouro_config_render::ConfigError::NoWritableDir { .. }
-        | ouro_config_render::ConfigError::Io { .. }
-        | ouro_config_render::ConfigError::Fs(_) => ExitCode::IO,
+        | ouro_config_render::ConfigError::Io { .. } => ExitCode::IO,
+        ouro_config_render::ConfigError::Fs(fs_err) => match fs_err {
+            ouro_config_render::fs::FsError::Conflict { .. }
+            | ouro_config_render::fs::FsError::Exists { .. } => ExitCode::CONFLICT,
+            _ => ExitCode::IO,
+        },
         _ => ExitCode::VALIDATION,
     }
 }
@@ -166,8 +177,8 @@ fn theme_error_exit_code(err: &ouro_theme::cli::CliError) -> ExitCode {
         ouro_theme::cli::CliError::Io { .. } | ouro_theme::cli::CliError::Export { .. } => {
             ExitCode::IO
         }
-        ouro_theme::cli::CliError::Config { .. }
-        | ouro_theme::cli::CliError::Theme { .. }
+        ouro_theme::cli::CliError::Config { source, .. } => render_config_error_exit_code(source),
+        ouro_theme::cli::CliError::Theme { .. }
         | ouro_theme::cli::CliError::UnknownToken { .. } => ExitCode::VALIDATION,
     }
 }
@@ -254,4 +265,37 @@ pub fn write_str_safe(out: &mut dyn Write, s: &str) -> io::Result<()> {
 pub fn write_line_safe(out: &mut dyn Write, line: &str) -> io::Result<()> {
     write_all_safe(out, line.as_bytes())?;
     write_all_safe(out, b"\n")
+}
+
+/// Flush `out`, treating [`io::ErrorKind::BrokenPipe`] as `Ok(())`.
+pub fn flush_safe(out: &mut dyn Write) -> io::Result<()> {
+    match out.flush() {
+        Ok(()) => Ok(()),
+        Err(err) if err.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+        Err(err) => Err(err),
+    }
+}
+
+/// Walk the full [`std::error::Error::source`] chain and return `true` if any error in the chain
+/// is an [`io::Error`] with [`io::ErrorKind::BrokenPipe`].
+///
+/// ```
+/// use std::io;
+/// use ouro_cli::error::{OuroCliError, is_broken_pipe_chain};
+///
+/// let err = OuroCliError::Io(io::Error::new(io::ErrorKind::BrokenPipe, "closed"));
+/// assert!(is_broken_pipe_chain(&err));
+/// ```
+#[must_use]
+pub fn is_broken_pipe_chain(err: &(dyn std::error::Error + 'static)) -> bool {
+    let mut cur: Option<&(dyn std::error::Error + 'static)> = Some(err);
+    while let Some(node) = cur {
+        if let Some(io_err) = node.downcast_ref::<io::Error>()
+            && io_err.kind() == io::ErrorKind::BrokenPipe
+        {
+            return true;
+        }
+        cur = node.source();
+    }
+    false
 }

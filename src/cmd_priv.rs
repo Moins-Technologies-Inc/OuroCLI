@@ -6,13 +6,14 @@
 use std::collections::BTreeMap;
 use std::io::Write;
 
-use ouro_ipc::{Bus, BusKind, IpcConfig};
+use ouro_ipc::{Bus, BusKind};
 use ouro_privileged_client::{
-    Client, ClientConfig, ConfirmRule, JobState, ParamValue, PlanReply, RiskTier, Start,
-    TxSummaryWire,
+    Client, ClientConfig, ConfirmRule, JobState, ParamValue, PlanReply, RecipeInfoWire, RiskTier,
+    Start, TxSummaryWire,
 };
 
 use crate::cli::{PrivArgs, PrivCommand};
+use crate::cmd_config::load_ipc_config_from_env;
 use crate::error::{ExitCode, OuroCliError, write_line_safe};
 
 /// Parse `key=value` CLI parameter strings into a [`BTreeMap`] of [`ParamValue`].
@@ -58,6 +59,71 @@ pub fn parse_params(raw: &[String]) -> Result<BTreeMap<String, ParamValue>, Ouro
     Ok(map)
 }
 
+/// Resolve an instruction topic from the `Privileged1.Recipes` metadata and expand
+/// `%user%` and `%xdg_config_home%` placeholders client-side (`CORE-009c`, `CORE-009d`, `CORE-009g`).
+///
+/// ```
+/// use std::collections::BTreeMap;
+/// use ouro_cli::cmd_priv::resolve_recipe_instructions;
+/// use ouro_privileged_client::{ParamValue, RecipeInfoWire};
+///
+/// let mut topics = BTreeMap::new();
+/// topics.insert("setup".to_owned(), ParamValue::Str("User %user% at %xdg_config_home%".to_owned()));
+/// let mut info = BTreeMap::new();
+/// info.insert("instructions".to_owned(), ParamValue::Map(topics));
+/// let recipes = vec![RecipeInfoWire {
+///     id: "demo".to_owned(),
+///     title: "Demo".to_owned(),
+///     risk: 0,
+///     info,
+/// }];
+/// let text = resolve_recipe_instructions(&recipes, "demo", "setup", "operator", "/xdg/config")
+///     .expect("resolved");
+/// assert_eq!(text, "User operator at /xdg/config");
+/// ```
+pub fn resolve_recipe_instructions(
+    recipes: &[RecipeInfoWire],
+    recipe: &str,
+    topic: &str,
+    user: &str,
+    xdg_config_home: &str,
+) -> Result<String, OuroCliError> {
+    let Some(found) = recipes.iter().find(|r| r.id == recipe) else {
+        return Err(OuroCliError::Usage(format!("unknown recipe: {recipe}")));
+    };
+    let Some(ParamValue::Map(topics)) = found.info.get("instructions") else {
+        return Err(OuroCliError::Usage(format!(
+            "recipe {recipe:?} has no instructions"
+        )));
+    };
+    let Some(ParamValue::Str(template)) = topics.get(topic) else {
+        return Err(OuroCliError::Usage(format!(
+            "unknown instruction topic {topic:?} for recipe {recipe:?}"
+        )));
+    };
+    Ok(template
+        .replace("%user%", user)
+        .replace("%xdg_config_home%", xdg_config_home))
+}
+
+fn resolve_env_placeholders() -> (String, String) {
+    let user = std::env::var("USER")
+        .ok()
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| "root".to_owned());
+    let xdg_config_home = std::env::var("XDG_CONFIG_HOME")
+        .ok()
+        .filter(|v| !v.is_empty())
+        .or_else(|| {
+            std::env::var("HOME")
+                .ok()
+                .filter(|v| !v.is_empty())
+                .map(|home| format!("{home}/.config"))
+        })
+        .unwrap_or_else(|| "~/.config".to_owned());
+    (user, xdg_config_home)
+}
+
 /// Execute a read-only `ouro priv <subcommand>` over the system D-Bus.
 pub fn run(args: &PrivArgs, out: &mut dyn Write) -> Result<ExitCode, OuroCliError> {
     // Validate parameters before opening any D-Bus connection so bad usage exits 2 offline.
@@ -67,8 +133,13 @@ pub fn run(args: &PrivArgs, out: &mut dyn Write) -> Result<ExitCode, OuroCliErro
     };
 
     let exec = ouro_runtime::exec()?;
-    let bus = Bus::connect(&exec, BusKind::System, &IpcConfig::default())?;
-    let client = Client::new(bus, ClientConfig::default())?;
+    let ipc_cfg = load_ipc_config_from_env();
+    let bus = Bus::connect(&exec, BusKind::System, &ipc_cfg)?;
+    let client_cfg = ClientConfig {
+        interactive_timeout_ms: *ipc_cfg.interactive_timeout_ms(),
+        ..ClientConfig::default()
+    };
+    let client = Client::new(bus, client_cfg)?;
 
     match &args.command {
         PrivCommand::Status { recipe, json } => {
@@ -77,14 +148,11 @@ pub fn run(args: &PrivArgs, out: &mut dyn Write) -> Result<ExitCode, OuroCliErro
             Ok(ExitCode::OK)
         }
         PrivCommand::Instructions { recipe, topic } => {
-            let mut params = BTreeMap::new();
-            params.insert("topic".to_owned(), ParamValue::Str(topic.clone()));
-            let report = client.query(recipe, &params, Start::UserAction)?;
-            if let Some(ParamValue::Str(text)) = report.get("instructions") {
-                write_line_safe(out, text)?;
-            } else {
-                write_param_map(&report, false, out)?;
-            }
+            let recipes = client.recipes(Start::UserAction)?;
+            let (user, xdg_config_home) = resolve_env_placeholders();
+            let text =
+                resolve_recipe_instructions(&recipes, recipe, topic, &user, &xdg_config_home)?;
+            write_line_safe(out, &text)?;
             Ok(ExitCode::OK)
         }
         PrivCommand::Plan { recipe, json, .. } => {
