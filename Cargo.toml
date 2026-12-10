@@ -1,0 +1,52 @@
+[package]
+name = "ouro-cli"
+version = "0.1.0"
+description = "The ouro command-line binary for OuroCore (CORE-003b, CI-004)"
+edition = "2024"
+rust-version = "1.100"
+license = "LicenseRef-FCL-1.0"
+publish = false
+
+[lib]
+name = "ouro_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ouro"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = { version = "1.0", default-features = false, features = ["std"] }
+clap = { version = "4.6", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+clap_complete = { version = "4.6", default-features = false }
+ouro-config = { git = "https://github.com/Moins-Technologies-Inc/OuroConfig.git", rev = "9034dc7fe195c87cf2a26de4f7173dbb79c359de", default-features = false, features = ["fs", "store", "schema", "watch"] }
+ouro-config-render = { package = "ouro-config", git = "https://github.com/Moins-Technologies-Inc/OuroConfig.git", rev = "3b54bbd4fa72fff922ba04aec049784c0861483d", default-features = false, features = ["store"] }
+ouro-gpu = { git = "https://github.com/Moins-Technologies-Inc/OuroGPU.git", rev = "4c272c6e2f4ec0bc612f7abb383d7d3674b21c6d", default-features = false }
+ouro-ipc = { git = "https://github.com/Moins-Technologies-Inc/OuroIPC.git", rev = "e2d90788bcac1fbed139358d089ed17c58a23b8e", default-features = false }
+ouro-plugin = { git = "https://github.com/Moins-Technologies-Inc/OuroPlugin.git", rev = "dddbff4b57b248aa9cefcebbf937b711915ab610", default-features = false }
+ouro-privileged-client = { git = "https://github.com/Moins-Technologies-Inc/OuroPrivileged.git", rev = "53184177158a76a44a126d326a6c797a691410f1", default-features = false, features = ["client"] }
+ouro-render = { git = "https://github.com/Moins-Technologies-Inc/OuroRender.git", rev = "dff795c6a5bea56ff63f82e9786d149c7837b98c", default-features = false }
+ouro-runtime = { git = "https://github.com/Moins-Technologies-Inc/OuroRuntime.git", rev = "1dad88dffc67f007eb4f8d46f62a494fa4613270", default-features = false }
+ouro-theme = { git = "https://github.com/Moins-Technologies-Inc/OuroTheme.git", rev = "659dc90687efc39585e279561d28b0a9b37e102b", default-features = false }
+serde_json = { version = "1.0.154", default-features = false, features = ["std"] }
+thiserror = { version = "2.0.21", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+indexing_slicing = "deny"
+
+[lints.cargo]
+unused_dependencies = "deny"

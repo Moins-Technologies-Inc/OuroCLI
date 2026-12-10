@@ -1,0 +1,16 @@
+# Shell completions verification and artifact upload (CI-004, OuroCLI#2).
+name: completions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  completions:
+    uses: Moins-Technologies-Inc/OuroHub/.github/workflows/ci-completions.yml@1f9337a34da277a7e269e7083b23f6036830119f
+    with:
+      packages: ouro-cli
