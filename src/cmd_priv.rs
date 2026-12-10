@@ -5,6 +5,7 @@
 
 use std::collections::BTreeMap;
 use std::io::Write;
+use std::path::Path;
 
 use ouro_ipc::{Bus, BusKind};
 use ouro_privileged_client::{
@@ -106,21 +107,49 @@ pub fn resolve_recipe_instructions(
         .replace("%xdg_config_home%", xdg_config_home))
 }
 
+/// Resolve the `XDG_CONFIG_HOME` directory for `%xdg_config_home%` placeholder expansion,
+/// rejecting relative paths per the XDG Base Directory specification (matching
+/// `ouro_config::ConfigDirs::from_env`).
+///
+/// Falls back to `$HOME/.config` when `home` is non-empty and absolute, or `"~/.config"`
+/// otherwise.
+///
+/// ```
+/// use ouro_cli::cmd_priv::resolve_xdg_config_home;
+///
+/// assert_eq!(
+///     resolve_xdg_config_home(Some("/xdg/config"), Some("/h/operator")),
+///     "/xdg/config"
+/// );
+/// assert_eq!(
+///     resolve_xdg_config_home(Some("relative/config"), Some("/h/operator")),
+///     "/h/operator/.config"
+/// );
+/// assert_eq!(
+///     resolve_xdg_config_home(Some("relative/config"), None),
+///     "~/.config"
+/// );
+/// ```
+#[must_use]
+pub fn resolve_xdg_config_home(xdg_config_home: Option<&str>, home: Option<&str>) -> String {
+    xdg_config_home
+        .filter(|v| !v.is_empty() && Path::new(v).is_absolute())
+        .map(str::to_owned)
+        .or_else(|| {
+            home.filter(|h| !h.is_empty() && Path::new(h).is_absolute())
+                .map(|h| Path::new(h).join(".config").to_string_lossy().into_owned())
+        })
+        .unwrap_or_else(|| "~/.config".to_owned())
+}
+
 fn resolve_env_placeholders() -> (String, String) {
     let user = std::env::var("USER")
         .ok()
         .filter(|v| !v.is_empty())
         .unwrap_or_else(|| "root".to_owned());
-    let xdg_config_home = std::env::var("XDG_CONFIG_HOME")
-        .ok()
-        .filter(|v| !v.is_empty())
-        .or_else(|| {
-            std::env::var("HOME")
-                .ok()
-                .filter(|v| !v.is_empty())
-                .map(|home| format!("{home}/.config"))
-        })
-        .unwrap_or_else(|| "~/.config".to_owned());
+    let xdg_env = std::env::var("XDG_CONFIG_HOME").ok();
+    let home_env = std::env::var("HOME").ok();
+    let xdg_config_home = resolve_xdg_config_home(xdg_env.as_deref(), home_env.as_deref());
     (user, xdg_config_home)
 }
 

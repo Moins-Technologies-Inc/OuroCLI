@@ -407,7 +407,10 @@ fn closed_pipe_exits_zero_with_empty_stderr() {
         &["render", "status"][..],
         &["theme", "tokens"][..],
     ] {
-        let mut child = Command::new(ouro_bin())
+        let (reader, writer) = std::io::pipe().expect("create pipe");
+        // Close the read end before spawning so every write deterministically hits EPIPE.
+        drop(reader);
+        let out = Command::new(ouro_bin())
             .args(args)
             .env_clear()
             .env("PATH", "/usr/bin:/bin")
@@ -416,14 +419,10 @@ fn closed_pipe_exits_zero_with_empty_stderr() {
             .env("XDG_RUNTIME_DIR", &runtime)
             .env("XDG_CACHE_HOME", &cache)
             .env("OURO_LOG", "error")
-            .stdout(Stdio::piped())
+            .stdout(Stdio::from(writer))
             .stderr(Stdio::piped())
-            .spawn()
-            .expect("spawn ouro");
-
-        // Close read end of stdout immediately so writes hit EPIPE.
-        drop(child.stdout.take());
-        let out = child.wait_with_output().expect("wait ouro");
+            .output()
+            .expect("run ouro");
         assert_eq!(
             out.status.code(),
             Some(0),

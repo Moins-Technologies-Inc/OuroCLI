@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use ouro_cli::cmd_config::load_ipc_config;
 use ouro_cli::cmd_gpu::run_status_with;
-use ouro_cli::cmd_priv::{parse_params, resolve_recipe_instructions};
+use ouro_cli::cmd_priv::{parse_params, resolve_recipe_instructions, resolve_xdg_config_home};
 use ouro_cli::error::{
     ExitCode, OuroCliError, ipc_error_exit_code, privileged_error_exit_code, write_all_safe,
 };
@@ -256,4 +256,41 @@ fn render_config_fs_conflict_maps_to_exit_4() {
         },
     ));
     assert_eq!(err.exit_code(), ExitCode::CONFLICT);
+}
+
+#[test]
+fn priv_xdg_config_home_rejects_relative_paths() {
+    assert_eq!(
+        resolve_xdg_config_home(Some("/custom/xdg"), Some("/h/operator")),
+        "/custom/xdg"
+    );
+    assert_eq!(
+        resolve_xdg_config_home(Some("relative/cfg"), Some("/h/operator")),
+        "/h/operator/.config"
+    );
+    assert_eq!(
+        resolve_xdg_config_home(Some("./cfg"), Some("/h/operator")),
+        "/h/operator/.config"
+    );
+    assert_eq!(
+        resolve_xdg_config_home(Some(""), Some("/h/operator")),
+        "/h/operator/.config"
+    );
+    assert_eq!(
+        resolve_xdg_config_home(None, Some("/h/operator")),
+        "/h/operator/.config"
+    );
+    assert_eq!(
+        resolve_xdg_config_home(None, Some("/h/operator/")),
+        "/h/operator/.config"
+    );
+    assert_eq!(
+        resolve_xdg_config_home(Some("relative/cfg"), Some("relative/home")),
+        "~/.config"
+    );
+    assert_eq!(
+        resolve_xdg_config_home(Some("relative/cfg"), None),
+        "~/.config"
+    );
+    assert_eq!(resolve_xdg_config_home(None, None), "~/.config");
 }
